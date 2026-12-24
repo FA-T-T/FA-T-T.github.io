@@ -1,43 +1,104 @@
 ---
-interface Project {
-  slug: string;
-  title: string;
-  kind: string;
-  summary: string;
-  focus: string;
-  tagline?: string;
-  status?: string;
-  tags?: string[];
-  theme?: {
-    accent?: string;
-    accent2?: string;
-    surface?: string;
-    soft?: string;
-  };
-}
+import type { Project } from "@data/projects";
 
 interface Props {
   project: Project;
 }
 
 const { project } = Astro.props;
-const style = [
-  project.theme?.accent && `--project-accent: ${project.theme.accent}`,
-  project.theme?.accent2 && `--project-accent-2: ${project.theme.accent2}`,
-  project.theme?.surface && `--project-surface: ${project.theme.surface}`,
-  project.theme?.soft && `--project-soft: ${project.theme.soft}`
-]
-  .filter(Boolean)
-  .join("; ");
+const accentStyle = `--card-accent-light: ${project.accent.light}; --card-accent-dark: ${project.accent.dark};`;
 ---
 
-<a class="project-card project-card-showcase" href={`/projects/${project.slug}/`} style={style}>
+<a class="project-card" href={`/projects/${project.slug}/`} style={accentStyle}>
   <span class="card-kicker">{project.kind}</span>
   <h3>{project.title}</h3>
-  <strong>{project.tagline ?? project.focus}</strong>
-  <p>{project.summary}</p>
-  <div class="tag-row" aria-label="项目标签">
-    {(project.tags ?? []).slice(0, 3).map((tag) => <span>{tag}</span>)}
+  <p class="card-tagline">{project.tagline}</p>
+  <p class="card-summary">{project.summary}</p>
+  <div class="card-tags" aria-label="项目标签">
+    {project.tags.slice(0, 3).map((tag) => <span class="tag-pill">{tag}</span>)}
   </div>
-  <span class="project-card-status">{project.status ?? "项目页面"}</span>
+  <span class="card-cta">
+    查看详情 <span aria-hidden="true">→</span>
+  </span>
 </a>
+
+<style>
+  .project-card {
+    --card-accent: var(--card-accent-light);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 24px 22px 22px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--card-accent);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  :global(:root[data-theme="dark"]) .project-card {
+    --card-accent: var(--card-accent-dark);
+  }
+
+  .project-card:hover,
+  .project-card:focus-visible {
+    border-color: var(--line-strong);
+    border-top-color: var(--card-accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .card-kicker {
+    color: var(--card-accent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  h3 {
+    margin: 10px 0 6px;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1.32rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .card-tagline {
+    margin: 0 0 10px;
+    color: var(--ink);
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .card-summary {
+    flex: 1 0 auto;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.68;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 18px;
+  }
+
+  .card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--card-accent);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+</style>

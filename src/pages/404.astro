@@ -1,0 +1,45 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="页面未找到" description="访问的页面不存在或已被移动。">
+  <div class="container not-found">
+    <p class="eyebrow">404</p>
+    <h1>页面未找到</h1>
+    <p>你访问的路径可能已调整或不存在，可以通过下面的入口返回站内内容。</p>
+    <div class="not-found-actions">
+      <a class="btn btn-primary" href="/">返回首页</a>
+      <a class="btn" href="/projects/">项目</a>
+      <a class="btn" href="/blog/">博客</a>
+      <a class="btn" href="/notes/">笔记</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: 96px 0 112px;
+    max-width: 620px;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    line-height: 1.12;
+  }
+
+  p:not(.eyebrow) {
+    margin: 16px 0 0;
+    color: var(--ink-secondary);
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+</style>

@@ -1,16 +1,21 @@
 ---
 title: Untitled
-description: One sentence summary for cards and metadata.
-deck: A short paragraph that states the problem and the point of the piece.
-date: 2026-04-27
+description: 一句话摘要，用于列表卡片与页面 meta 描述。
+deck: 简短导语，概括本文试图解决的问题与核心观点。
+date: 2026-12-24
 tags:
-  - tag
+  - 标签一
+  - 标签二
 use_math: false
 draft: true
 ---
 
-Start with the actual claim. Do not introduce the topic twice.
+直接切入核心论点，避免重复开场白。
 
-## Section
+## 章节标题
 
-Write in connected prose. Keep the argument narrow enough that each section changes the reader's state of knowledge.
+用连贯的段落展开论述。行内公式使用 `$E = mc^2$`，块级公式使用：
+
+$$
+H|\psi\rangle = E|\psi\rangle
+$$

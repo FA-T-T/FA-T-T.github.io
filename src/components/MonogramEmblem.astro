@@ -1,0 +1,84 @@
+---
+interface Props {
+  caption?: string;
+}
+
+const { caption = "TAOTAO ZHAO · SEU" } = Astro.props;
+---
+
+<figure class="emblem" aria-label="Taotao Zhao 字母学术徽章">
+  <div class="emblem-frame">
+    <svg viewBox="0 0 180 180" width="144" height="144" aria-hidden="true">
+      <rect class="e-outer" x="5" y="5" width="170" height="170" rx="18" fill="none" stroke-width="2" />
+      <rect class="e-inner" x="15" y="15" width="150" height="150" rx="12" fill="none" stroke-width="1" />
+      <circle class="e-orbit-teal" cx="90" cy="90" r="52" fill="none" stroke-width="1.25" />
+      <ellipse class="e-orbit-blue" cx="90" cy="90" rx="52" ry="20" fill="none" stroke-width="1.25" />
+      <ellipse class="e-orbit-blue-soft" cx="90" cy="90" rx="20" ry="52" fill="none" stroke-width="1.25" />
+      <text
+        class="e-monogram"
+        x="90"
+        y="107"
+        text-anchor="middle"
+        font-size="60"
+        font-weight="700"
+        letter-spacing="3"
+      >TZ</text>
+    </svg>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .emblem {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .emblem-frame {
+    width: 144px;
+    height: 144px;
+    border-radius: 18px;
+    background: var(--bg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .e-outer {
+    stroke: var(--accent);
+  }
+
+  .e-inner {
+    stroke: var(--line-strong);
+  }
+
+  .e-orbit-teal {
+    stroke: var(--teal);
+    stroke-opacity: 0.28;
+  }
+
+  .e-orbit-blue {
+    stroke: var(--accent);
+    stroke-opacity: 0.28;
+  }
+
+  .e-orbit-blue-soft {
+    stroke: var(--accent);
+    stroke-opacity: 0.2;
+  }
+
+  .e-monogram {
+    fill: var(--ink);
+    font-family: var(--font-serif);
+  }
+
+  figcaption {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+</style>

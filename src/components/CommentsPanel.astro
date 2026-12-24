@@ -1,13 +1,15 @@
 ---
 import { site } from "@data/site";
+import type { WritingCollection } from "@lib/content";
 
 interface Props {
   title: string;
   slug: string;
+  collection?: WritingCollection;
 }
 
-const { title, slug } = Astro.props;
-const postUrl = new URL(`/blog/${slug}/`, site.url).toString();
+const { title, slug, collection = "blog" } = Astro.props;
+const postUrl = new URL(`/${collection}/${slug}/`, site.url).toString();
 const issueUrl = new URL(`${site.comments.repositoryUrl}/issues/new`);
 issueUrl.searchParams.set("title", `评论：${title}`);
 issueUrl.searchParams.set("body", `文章：${postUrl}\n\n`);
@@ -16,39 +18,89 @@ const searchUrl = new URL(`${site.comments.repositoryUrl}/issues`);
 searchUrl.searchParams.set("q", `"${title}"`);
 
 const giscus = site.comments.giscus;
-const hasGiscusConfig = giscus.enabled && giscus.repoId && giscus.category && giscus.categoryId;
+const hasGiscusConfig = Boolean(giscus.enabled && giscus.repoId && giscus.category && giscus.categoryId);
 ---
 
 <section class="comments-panel" aria-labelledby="comments-title">
-  <p class="rail-kicker">评论</p>
-  <h2 id="comments-title">读者讨论</h2>
-  {
-    hasGiscusConfig ? (
-      <div class="giscus-frame">
-        <script
-          is:inline
-          src="https://giscus.app/client.js"
-          data-repo={site.comments.repository}
-          data-repo-id={giscus.repoId}
-          data-category={giscus.category}
-          data-category-id={giscus.categoryId}
-          data-mapping="pathname"
-          data-strict="1"
-          data-reactions-enabled="1"
-          data-emit-metadata="0"
-          data-input-position="top"
-          data-theme="dark"
-          data-lang="zh-CN"
-          crossorigin="anonymous"
-          async
-        ></script>
+  <p class="comments-kicker">讨论</p>
+  <h2 id="comments-title">读者交流</h2>
+  {hasGiscusConfig ? (
+    <div class="giscus-frame">
+      <script
+        is:inline
+        src="https://giscus.app/client.js"
+        data-repo={site.comments.repository}
+        data-repo-id={giscus.repoId}
+        data-category={giscus.category}
+        data-category-id={giscus.categoryId}
+        data-mapping="pathname"
+        data-strict="1"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="preferred_color_scheme"
+        data-lang="zh-CN"
+        crossorigin="anonymous"
+        async
+      ></script>
+    </div>
+  ) : (
+    <div class="comment-fallback">
+      <p>如对本文有想法或补充，欢迎通过 GitHub Issue 发起公开讨论。</p>
+      <div class="comment-actions">
+        <a class="btn btn-primary" href={issueUrl.toString()} target="_blank" rel="noreferrer">发起讨论</a>
+        <a class="btn" href={searchUrl.toString()} target="_blank" rel="noreferrer">查看已有讨论</a>
       </div>
-    ) : (
-      <div class="comment-fallback">
-        <p>这篇文章的公开讨论暂时放在 GitHub。</p>
-        <a class="comment-action" href={issueUrl.toString()} target="_blank" rel="noreferrer">发起讨论</a>
-        <a class="comment-secondary" href={searchUrl.toString()} target="_blank" rel="noreferrer">查看讨论</a>
-      </div>
-    )
-  }
+    </div>
+  )}
 </section>
+
+<style>
+  .comments-panel {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .comments-kicker {
+    margin: 0 0 8px;
+    color: var(--teal);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.87rem;
+    line-height: 1.65;
+  }
+
+  .comment-actions {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .comment-actions .btn {
+    min-height: 36px;
+    font-size: 0.85rem;
+    width: 100%;
+  }
+
+  .giscus-frame {
+    min-height: 220px;
+  }
+</style>

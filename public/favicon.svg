@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .bg { fill: #f8f7f4; }
+    .outer { stroke: #1d4f91; }
+    .inner { stroke: #cdc7ba; }
+    .mark { fill: #161c24; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #101419; }
+      .outer { stroke: #6ea8fe; }
+      .inner { stroke: #364454; }
+      .mark { fill: #edf1f5; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="12" />
+  <rect class="outer" x="3.5" y="3.5" width="57" height="57" rx="9" fill="none" stroke-width="2" />
+  <rect class="inner" x="7.5" y="7.5" width="49" height="49" rx="6" fill="none" stroke-width="1" />
+  <text
+    class="mark"
+    x="32"
+    y="40.5"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="27"
+    font-weight="700"
+    letter-spacing="1.5"
+  >TZ</text>
+</svg>

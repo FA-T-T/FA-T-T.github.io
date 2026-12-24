@@ -1,5 +1,5 @@
 ---
-import type { MarkdownHeading } from "../lib/writing";
+import type { MarkdownHeading } from "astro";
 
 interface Props {
   headings: MarkdownHeading[];
@@ -8,19 +8,114 @@ interface Props {
 const chapters = Astro.props.headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
 ---
 
-<nav class="chapter-nav" aria-label="Article contents">
-  <p class="rail-kicker">Contents</p>
-  {
-    chapters.length > 0 ? (
-      <ol>
-        {chapters.map((heading) => (
-          <li class={`chapter-depth-${heading.depth}`}>
-            <a href={`#${heading.slug}`}>{heading.text}</a>
-          </li>
-        ))}
-      </ol>
-    ) : (
-      <p class="rail-empty">No sections.</p>
-    )
-  }
+<nav class="chapter-nav" aria-label="文章目录">
+  <p class="chapter-title">目录</p>
+  {chapters.length > 0 ? (
+    <ol>
+      {chapters.map((heading) => (
+        <li class={`chapter-depth-${heading.depth}`}>
+          <a href={`#${heading.slug}`} data-chapter-link={heading.slug}>
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <p class="chapter-empty">暂无章节</p>
+  )}
 </nav>
+
+<style>
+  .chapter-nav {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .chapter-title {
+    margin: 0 0 12px;
+    color: var(--teal);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  ol {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding: 5px 0 5px 10px;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .chapter-depth-3 a {
+    padding-left: 20px;
+    font-size: 0.8rem;
+  }
+
+  a:hover,
+  a:focus-visible,
+  a.is-active {
+    border-left-color: var(--accent);
+    color: var(--ink);
+  }
+
+  a.is-active {
+    font-weight: 600;
+  }
+
+  .chapter-empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-chapter-link]")];
+  if (links.length > 0 && "IntersectionObserver" in window) {
+    const linkMap = new Map(links.map((link) => [link.dataset.chapterLink ?? "", link]));
+    const headings = [...linkMap.keys()]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    let activeId = headings[0]?.id ?? "";
+
+    const setActive = (id: string) => {
+      activeId = id;
+      links.forEach((link) => {
+        link.classList.toggle("is-active", link.dataset.chapterLink === id);
+      });
+    };
+
+    if (activeId) setActive(activeId);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          setActive(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-84px 0px -65% 0px", threshold: 0 }
+    );
+
+    headings.forEach((heading) => observer.observe(heading));
+  }
+</script>

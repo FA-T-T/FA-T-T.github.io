@@ -1,103 +1,452 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import ProjectExplorer from "@components/ProjectExplorer.astro";
-import projects from "@data/projects.json";
+import { projects, type Project } from "@data/projects";
 
 export function getStaticPaths() {
-  return projects.map((project) => ({
+  return projects.map((project, index) => ({
     params: { slug: project.slug },
-    props: { project }
+    props: {
+      project,
+      prevProject: index > 0 ? projects[index - 1] : undefined,
+      nextProject: index < projects.length - 1 ? projects[index + 1] : undefined
+    }
   }));
 }
 
-const { project } = Astro.props;
-const hasRepositoryLink = Boolean(project.sourceUrl && project.repo);
-const showRepositoryBrowser = Boolean(
-  hasRepositoryLink && project.branch && project.sync !== false && project.showRepositoryBrowser !== false
-);
-const theme = project.theme ?? {};
-const themeStyle = [
-  theme.accent && `--project-accent: ${theme.accent}`,
-  theme.accent2 && `--project-accent-2: ${theme.accent2}`,
-  theme.surface && `--project-surface: ${theme.surface}`,
-  theme.soft && `--project-soft: ${theme.soft}`
-]
-  .filter(Boolean)
-  .join("; ");
+interface Props {
+  project: Project;
+  prevProject?: Project;
+  nextProject?: Project;
+}
+
+const { project, prevProject, nextProject } = Astro.props;
+const accentStyle = `--proj-accent-light: ${project.accent.light}; --proj-accent-dark: ${project.accent.dark};`;
 ---
 
-<BaseLayout title={project.title} description={project.summary} bodyClass="projects-page project-detail-page">
-  <main class="project-story" style={themeStyle}>
-    <a class="back-link" href="/projects/">返回项目</a>
+<BaseLayout title={project.title} description={project.summary}>
+  <article class="container project-detail" style={accentStyle}>
+    <a class="back-link" href="/projects/">
+      <span aria-hidden="true">←</span> 返回项目
+    </a>
 
     <section class="project-stage">
-      <div class="project-stage-copy">
-        <p class="eyebrow">{project.kind}</p>
-        <h1 class="article-title">{project.title}</h1>
-        <p class="project-tagline">{project.tagline ?? project.summary}</p>
-        <p class="article-deck">{project.summary}</p>
-        <div class="article-meta-row">
-          {(project.tags ?? []).map((tag) => <span class="article-meta-pill">{tag}</span>)}
+      <div class="stage-copy">
+        <p class="eyebrow stage-kicker">{project.kind}</p>
+        <h1>{project.title}</h1>
+        <p class="stage-tagline">{project.tagline}</p>
+        <p class="stage-summary">{project.summary}</p>
+        <div class="stage-tags" aria-label="项目标签">
+          {project.tags.map((tag) => <span class="tag-pill">{tag}</span>)}
         </div>
-        <div class="project-action-row">
-          {
-            hasRepositoryLink ? (
-              <a class="project-action-primary" href={project.sourceUrl} target="_blank" rel="noreferrer">打开仓库</a>
-            ) : (
-              <span class="project-action-primary project-action-disabled">仓库入口预留</span>
-            )
-          }
-          <span class="project-action-note">{project.repositoryNote ?? project.repositoryStatus ?? project.status}</span>
+        <div class="stage-actions">
+          <a class="btn stage-cta" href={project.sourceUrl} target="_blank" rel="noreferrer">
+            打开 GitHub 仓库 <span aria-hidden="true">↗</span>
+          </a>
+          <span class="stage-note">{project.repositoryNote}</span>
         </div>
       </div>
 
-      <aside class="project-signal-panel" aria-label={`${project.title} 亮点`}>
-        <div class="project-signal-grid">
-          {(project.heroPoints ?? []).map((point) => <span>{point}</span>)}
+      <aside class="stage-highlights" aria-label={`${project.title} 核心能力`}>
+        <p class="highlights-kicker">核心能力</p>
+        <div class="highlights-grid">
+          {project.heroPoints.map((point, idx) => (
+            <div class="highlight-cell">
+              <span class="highlight-num">0{idx + 1}</span>
+              <strong>{point}</strong>
+            </div>
+          ))}
         </div>
       </aside>
     </section>
 
-    <section class="project-metrics" aria-label={`${project.title} 项目信息`}>
-      {(project.metrics ?? []).map((item) => (
-        <article>
+    <section class="metrics-strip" aria-label={`${project.title} 项目概览`}>
+      {project.metrics.map((item) => (
+        <div class="metric-box">
           <strong>{item.value}</strong>
           <span>{item.label}</span>
-        </article>
+        </div>
       ))}
     </section>
 
-    <section class="project-story-grid">
-      <div>
-        <p class="eyebrow">定位</p>
+    <section class="story-section">
+      <div class="story-aside">
+        <p class="eyebrow">定位与对象</p>
         <h2>{project.focus}</h2>
-        {project.audience && <p>{project.audience}</p>}
+        <p>{project.audience}</p>
       </div>
-      <div class="project-story-list">
-        {(project.story ?? []).map((section) => (
-          <article>
-            <h3>{section.title}</h3>
-            <p>{section.body}</p>
+
+      <div class="story-list">
+        {project.story.map((section, idx) => (
+          <article class="story-item">
+            <span class="story-num">0{idx + 1}</span>
+            <div>
+              <h3>{section.title}</h3>
+              <p>{section.body}</p>
+            </div>
           </article>
         ))}
       </div>
     </section>
 
-    <section class="project-repository-band" aria-label={`${project.title} 仓库状态`}>
+    <section class="repo-band" aria-label="仓库状态">
       <div>
-        <p class="eyebrow">仓库</p>
-        <h2>{project.repositoryStatus ?? (hasRepositoryLink ? "已在 GitHub 公开" : "等待发布")}</h2>
-        <p>{project.repositoryNote ?? project.repo}</p>
+        <p class="eyebrow">Repository</p>
+        <h2>{project.repositoryStatus}</h2>
+        <p>{project.repositoryNote}</p>
       </div>
-      {
-        hasRepositoryLink ? (
-          <a class="source-link" href={project.sourceUrl} target="_blank" rel="noreferrer">{project.repo}</a>
-        ) : (
-          <span class="source-link source-link-disabled">{project.repo}</span>
-        )
-      }
+      <a class="btn" href={project.sourceUrl} target="_blank" rel="noreferrer">
+        {project.repo} <span aria-hidden="true">↗</span>
+      </a>
     </section>
 
-    {showRepositoryBrowser && <ProjectExplorer project={project} />}
-  </main>
+    {(prevProject || nextProject) && (
+      <nav class="project-pager" aria-label="切换项目">
+        {prevProject ? (
+          <a class="pager-card" href={`/projects/${prevProject.slug}/`}>
+            <span class="pager-label">← 上一个项目</span>
+            <strong>{prevProject.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )}
+        {nextProject ? (
+          <a class="pager-card pager-next" href={`/projects/${nextProject.slug}/`}>
+            <span class="pager-label">下一个项目 →</span>
+            <strong>{nextProject.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )}
+  </article>
 </BaseLayout>
+
+<style>
+  .project-detail {
+    --proj-accent: var(--proj-accent-light);
+    padding: 36px 0 72px;
+  }
+
+  :global(:root[data-theme="dark"]) .project-detail {
+    --proj-accent: var(--proj-accent-dark);
+  }
+
+  .stage-kicker {
+    color: var(--proj-accent);
+  }
+
+  .project-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+    gap: 36px;
+    align-items: center;
+    padding: 36px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--proj-accent);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stage-copy h1 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .stage-tagline {
+    margin: 12px 0 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1.26rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .stage-summary {
+    margin: 14px 0 0;
+    max-width: 60ch;
+    color: var(--ink-secondary);
+    font-size: 0.98rem;
+    line-height: 1.78;
+  }
+
+  .stage-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .stage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  .stage-cta {
+    border-color: var(--proj-accent);
+    background: var(--proj-accent);
+    color: #ffffff;
+  }
+
+  :global(:root[data-theme="dark"]) .stage-cta {
+    color: #0b1118;
+  }
+
+  .stage-cta:hover,
+  .stage-cta:focus-visible {
+    opacity: 0.9;
+    border-color: var(--proj-accent);
+    color: #ffffff;
+  }
+
+  :global(:root[data-theme="dark"]) .stage-cta:hover,
+  :global(:root[data-theme="dark"]) .stage-cta:focus-visible {
+    color: #0b1118;
+  }
+
+  .stage-note {
+    color: var(--muted);
+    font-size: 0.87rem;
+  }
+
+  .stage-highlights {
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+  }
+
+  .highlights-kicker {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .highlights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .highlight-cell {
+    padding: 14px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    display: grid;
+    gap: 6px;
+  }
+
+  .highlight-num {
+    color: var(--proj-accent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .highlight-cell strong {
+    color: var(--ink);
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .metric-box {
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    display: grid;
+    gap: 6px;
+  }
+
+  .metric-box strong {
+    color: var(--proj-accent);
+    font-family: var(--font-serif);
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .metric-box span {
+    color: var(--muted);
+    font-size: 0.89rem;
+    line-height: 1.5;
+  }
+
+  .story-section {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.4fr) minmax(0, 0.6fr);
+    gap: 40px;
+    align-items: start;
+    padding: 52px 0;
+  }
+
+  .story-aside {
+    position: sticky;
+    top: calc(var(--header-height) + 28px);
+  }
+
+  .story-aside h2 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .story-aside p:not(.eyebrow) {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.75;
+  }
+
+  .story-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .story-item {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .story-num {
+    color: var(--proj-accent);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding-top: 4px;
+  }
+
+  .story-item h3 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .story-item p {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 0.96rem;
+    line-height: 1.78;
+  }
+
+  .repo-band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 26px 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .repo-band h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.32rem;
+  }
+
+  .repo-band p:not(.eyebrow) {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .project-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  .pager-card {
+    display: grid;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    transition: border-color 0.16s ease;
+  }
+
+  .pager-card:hover,
+  .pager-card:focus-visible {
+    border-color: var(--accent);
+  }
+
+  .pager-next {
+    text-align: right;
+  }
+
+  .pager-label {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .pager-card strong {
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+  }
+
+  @media (max-width: 920px) {
+    .project-stage,
+    .story-section {
+      grid-template-columns: 1fr;
+    }
+
+    .story-aside {
+      position: static;
+    }
+
+    .repo-band {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .project-stage {
+      padding: 24px 20px;
+    }
+
+    .metrics-strip,
+    .highlights-grid,
+    .project-pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager-next {
+      text-align: left;
+    }
+  }
+</style>

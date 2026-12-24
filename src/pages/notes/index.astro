@@ -1,37 +1,232 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import { formatEntryDate, loadMarkdownEntries, type MarkdownModule } from "../../lib/writing";
+import { entrySlug, estimateReadingMinutes, formatDate, getPublishedEntries } from "@lib/content";
 
-const notes = await loadMarkdownEntries(import.meta.glob<MarkdownModule>("../../content/notes/**/*.md"), "notes");
+const notes = await getPublishedEntries("notes");
+const allTags = [...new Set(notes.flatMap((note) => note.data.tags))].sort((a, b) =>
+  a.localeCompare(b, "zh-CN")
+);
 ---
 
-<BaseLayout title="笔记" description="研究笔记归档。" bodyClass="notes-page">
-  <main class="paper-main">
-    <article class="paper-sheet reveal">
-      <p class="paper-kicker">笔记</p>
+<BaseLayout title="笔记" description="研究推导、论文精读与技术概念札记。">
+  <div class="container archive-page">
+    <header class="page-intro">
+      <p class="eyebrow">Notes</p>
       <h1>研究笔记</h1>
-      {
-        notes.length > 0 ? (
-          <div class="paper-note-list">
-            {notes.map((note) => (
-              <a class="paper-note" href={`/notes/${note.slug}/`}>
-                <span>{formatEntryDate(note.data.date)}</span>
-                <strong>{note.data.title}</strong>
-                <em>{note.data.description}</em>
-              </a>
+      <p>面向长期复盘的推导草稿、论文精读记录与专题知识梳理。</p>
+    </header>
+
+    {notes.length > 0 ? (
+      <section aria-label="笔记列表">
+        {allTags.length > 0 && (
+          <div class="tag-filters" role="group" aria-label="按标签筛选笔记">
+            <button type="button" class="filter-chip is-active" data-tag-filter="all" aria-pressed="true">
+              全部 <span>{notes.length}</span>
+            </button>
+            {allTags.map((tag) => (
+              <button type="button" class="filter-chip" data-tag-filter={tag} aria-pressed="false">
+                {tag}
+              </button>
             ))}
           </div>
-        ) : (
-          <>
-            <p>
-              目前还没有公开 Markdown 笔记。把文件加入 <code>src/content/notes/</code> 后，它们会出现在这里。
-            </p>
-            <p>
-              这里的视觉语言更接近论文而不是仪表盘：窄行宽、安静留白、优先服务长文本阅读。
-            </p>
-          </>
-        )
-      }
-    </article>
-  </main>
+        )}
+
+        <div class="archive-list">
+          {notes.map((note) => (
+            <a
+              class="archive-row"
+              href={`/notes/${entrySlug(note)}/`}
+              data-entry-tags={note.data.tags.join("|")}
+            >
+              <div class="archive-meta">
+                <span>{formatDate(note.data.date)}</span>
+                <span>{estimateReadingMinutes(note.body)} 分钟阅读</span>
+              </div>
+              <div class="archive-body">
+                <h2>{note.data.title}</h2>
+                {note.data.description && <p>{note.data.description}</p>}
+                {note.data.tags.length > 0 && (
+                  <div class="archive-tags">
+                    {note.data.tags.map((tag) => <span class="tag-pill">{tag}</span>)}
+                  </div>
+                )}
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ) : (
+      <section class="empty-card" aria-label="暂无公开笔记">
+        <h2>笔记整理中</h2>
+        <p>目前暂无已公开的研究笔记。后续将持续沉淀量子计算与优化相关的推导及阅读札记。</p>
+        <div class="empty-actions">
+          <a class="btn btn-primary" href="/#publications">查看代表论文</a>
+          <a class="btn" href="/projects/">浏览项目</a>
+          <a class="btn" href="/rss.xml">订阅 RSS</a>
+        </div>
+      </section>
+    )}
+  </div>
 </BaseLayout>
+
+<style>
+  .archive-page {
+    padding-bottom: 72px;
+  }
+
+  .tag-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .filter-chip span {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+
+  .filter-chip.is-active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  :global(:root[data-theme="dark"]) .filter-chip.is-active {
+    color: #0b1118;
+  }
+
+  .filter-chip.is-active span {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .archive-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .archive-row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 8px 24px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .archive-row[hidden] {
+    display: none;
+  }
+
+  .archive-meta {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    padding-top: 3px;
+  }
+
+  .archive-body h2 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1.28rem;
+    font-weight: 700;
+    line-height: 1.3;
+    transition: color 0.16s ease;
+  }
+
+  .archive-row:hover .archive-body h2,
+  .archive-row:focus-visible .archive-body h2 {
+    color: var(--accent);
+  }
+
+  .archive-body p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.68;
+  }
+
+  .archive-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .empty-card {
+    max-width: 640px;
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .empty-card h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+  }
+
+  .empty-card p {
+    margin: 12px 0 0;
+    color: var(--ink-secondary);
+    font-size: 0.96rem;
+    line-height: 1.75;
+  }
+
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  @media (max-width: 640px) {
+    .archive-row {
+      grid-template-columns: 1fr;
+    }
+
+    .empty-card {
+      padding: 24px 20px;
+    }
+  }
+</style>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-tag-filter]")];
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-entry-tags]")];
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tagFilter ?? "all";
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      rows.forEach((row) => {
+        const tags = (row.dataset.entryTags ?? "").split("|").filter(Boolean);
+        row.hidden = target !== "all" && !tags.includes(target);
+      });
+    });
+  });
+</script>

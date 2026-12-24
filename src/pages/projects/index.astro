@@ -1,23 +1,49 @@
 ---
 import ProjectCard from "@components/ProjectCard.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import projects from "@data/projects.json";
+import { projects } from "@data/projects";
 ---
 
-<BaseLayout title="项目" description="项目故事、公开仓库与研究工具。" bodyClass="projects-page">
-  <main class="article-main mac-main">
-    <section class="article-shell reveal mac-window">
-      <a class="back-link" href="/">返回首页</a>
-      <header class="article-header">
-        <p class="eyebrow">项目</p>
-        <h1 class="article-title">项目组合</h1>
-        <p class="article-deck">
-          以问题为中心展示研究工具、原型系统和公开仓库。
-        </p>
-      </header>
-      <div class="project-grid">
+<BaseLayout title="项目" description="开源研究工具、原型系统与工作流项目组合。">
+  <div class="container projects-page">
+    <header class="page-intro">
+      <p class="eyebrow">Projects</p>
+      <h1>项目组合</h1>
+      <p>以具体研究与创作问题为起点构建的开源工具、技能包与本地工作流。</p>
+    </header>
+
+    <section class="projects-grid-wrap" aria-label="项目列表">
+      <div class="projects-grid">
         {projects.map((project) => <ProjectCard project={project} />)}
       </div>
     </section>
-  </main>
+  </div>
 </BaseLayout>
+
+<style>
+  .projects-page {
+    padding-bottom: 72px;
+  }
+
+  .projects-grid-wrap {
+    padding-top: 8px;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  @media (max-width: 960px) {
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
