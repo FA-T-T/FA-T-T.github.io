@@ -85,7 +85,7 @@ const jsonLd: Record<string, unknown> = {
         <h1>{entry.data.title}</h1>
         {entry.data.deck && <p class="article-deck">{entry.data.deck}</p>}
         {entry.data.tags.length > 0 && (
-          <ul class="article-tags" aria-label={ui[locale].projects.tagsAria}>
+          <ul class="article-tags" aria-label={t.tagsAria}>
             {entry.data.tags.map((tag) => <li class="tag-pill">{tag}</li>)}
           </ul>
         )}

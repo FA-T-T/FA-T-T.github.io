@@ -16,8 +16,8 @@ const allTags = [...new Set(entries.flatMap((entry) => entry.data.tags))].sort((
   a.localeCompare(b, locale === "en" ? "en" : "zh-CN")
 );
 const eyebrowText = collection === "blog" ? "Blog" : "Notes";
-const primaryHref = collection === "blog" ? localePath("/projects/", locale) : localePath("/#publications", locale);
-const secondaryHref = collection === "blog" ? localePath("/#publications", locale) : localePath("/projects/", locale);
+const primaryHref = localePath("/#publications", locale);
+const secondaryHref = localePath("/#research", locale);
 ---
 
 <BaseLayout locale={locale} title={tc.pageTitle} description={tc.pageDescription}>
@@ -58,7 +58,7 @@ const secondaryHref = collection === "blog" ? localePath("/#publications", local
                 <h2>{entry.data.title}</h2>
                 {entry.data.description && <p>{entry.data.description}</p>}
                 {entry.data.tags.length > 0 && (
-                  <ul class="archive-tags" aria-label={ui[locale].projects.tagsAria}>
+                  <ul class="archive-tags" aria-label={tw.tagsAria}>
                     {entry.data.tags.map((tag) => <li class="tag-pill">{tag}</li>)}
                   </ul>
                 )}

@@ -34,7 +34,6 @@ export interface UiCopy {
     primaryAria: string;
     mobileAria: string;
     home: string;
-    projects: string;
     blog: string;
     notes: string;
   };
@@ -66,32 +65,11 @@ export interface UiCopy {
     publicationsHeading: string;
     publicationsScholarLink: string;
     publicationsArchiveNote: string;
-    projectsHeading: string;
-    projectsAllLink: string;
     educationHeading: string;
     writingHeading: string;
     writingArchiveLink: string;
     blogLabel: string;
     notesLabel: string;
-  };
-  projects: {
-    pageTitle: string;
-    pageDescription: string;
-    introHeading: string;
-    introBody: string;
-    listAria: string;
-    tagsAria: string;
-    viewDetail: string;
-    backToList: string;
-    openGithub: string;
-    highlightsHeading: string;
-    highlightsAria: string;
-    metricsAria: string;
-    scopeEyebrow: string;
-    repoStatusAria: string;
-    pagerAria: string;
-    prevLabel: string;
-    nextLabel: string;
   };
   writing: {
     blog: {
@@ -120,6 +98,7 @@ export interface UiCopy {
       emptySecondaryLabel: string;
       sectionLabel: string;
     };
+    tagsAria: string;
     filterAria: string;
     filterAll: string;
     rssLabel: string;
@@ -155,7 +134,6 @@ export const ui: Record<Locale, UiCopy> = {
       primaryAria: "主导航",
       mobileAria: "移动端导航",
       home: "首页",
-      projects: "项目",
       blog: "博客",
       notes: "笔记"
     },
@@ -187,32 +165,11 @@ export const ui: Record<Locale, UiCopy> = {
       publicationsHeading: "代表论文",
       publicationsScholarLink: "Google Scholar 完整列表",
       publicationsArchiveNote: "此处仅展示与当前研究方向（量子测量设计与变分量子优化）直接相关的论文，完整发表记录见 Google Scholar。",
-      projectsHeading: "开源项目",
-      projectsAllLink: "全部项目",
       educationHeading: "教育经历",
       writingHeading: "最新文章",
       writingArchiveLink: "浏览归档",
       blogLabel: "博客",
       notesLabel: "笔记"
-    },
-    projects: {
-      pageTitle: "项目",
-      pageDescription: "开源研究工具、原型系统与工作流项目组合。",
-      introHeading: "项目组合",
-      introBody: "以具体研究与创作问题为起点构建的开源工具、技能包与本地工作流。",
-      listAria: "项目列表",
-      tagsAria: "项目标签",
-      viewDetail: "查看详情",
-      backToList: "返回项目",
-      openGithub: "打开 GitHub 仓库",
-      highlightsHeading: "核心能力",
-      highlightsAria: "核心能力",
-      metricsAria: "项目概览",
-      scopeEyebrow: "定位与对象",
-      repoStatusAria: "仓库状态",
-      pagerAria: "切换项目",
-      prevLabel: "上一个项目",
-      nextLabel: "下一个项目"
     },
     writing: {
       blog: {
@@ -223,9 +180,9 @@ export const ui: Record<Locale, UiCopy> = {
         listAria: "博客文章列表",
         emptyAria: "暂无公开文章",
         emptyHeading: "内容整理中",
-        emptyBody: "目前暂无已公开发布的博客文章。你可以先浏览当前研究论文或开源项目，也可以订阅 RSS 等待更新。",
-        emptyPrimaryLabel: "浏览项目",
-        emptySecondaryLabel: "查看论文",
+        emptyBody: "目前暂无已公开发布的博客文章。你可以先浏览当前研究方向与代表论文，也可以订阅 RSS 等待更新。",
+        emptyPrimaryLabel: "查看代表论文",
+        emptySecondaryLabel: "查看研究方向",
         sectionLabel: "博客"
       },
       notes: {
@@ -238,9 +195,10 @@ export const ui: Record<Locale, UiCopy> = {
         emptyHeading: "笔记整理中",
         emptyBody: "目前暂无已公开的研究笔记。后续将持续沉淀量子测量设计与变分优化相关的推导及阅读札记。",
         emptyPrimaryLabel: "查看代表论文",
-        emptySecondaryLabel: "浏览项目",
+        emptySecondaryLabel: "查看研究方向",
         sectionLabel: "笔记"
       },
+      tagsAria: "文章标签",
       filterAria: "按标签筛选",
       filterAll: "全部",
       rssLabel: "订阅 RSS",
@@ -274,7 +232,6 @@ export const ui: Record<Locale, UiCopy> = {
       primaryAria: "Primary navigation",
       mobileAria: "Mobile navigation",
       home: "Home",
-      projects: "Projects",
       blog: "Blog",
       notes: "Notes"
     },
@@ -306,32 +263,11 @@ export const ui: Record<Locale, UiCopy> = {
       publicationsHeading: "Selected Publications",
       publicationsScholarLink: "Full record on Google Scholar",
       publicationsArchiveNote: "Only papers aligned with my current research focus (quantum measurement design and variational quantum optimization) are listed here. See Google Scholar for the full publication record.",
-      projectsHeading: "Open-Source Projects",
-      projectsAllLink: "All Projects",
       educationHeading: "Education",
       writingHeading: "Recent Writing",
       writingArchiveLink: "Browse archive",
       blogLabel: "Blog",
       notesLabel: "Notes"
-    },
-    projects: {
-      pageTitle: "Projects",
-      pageDescription: "Open-source research tools, workflows, and prototypes.",
-      introHeading: "Projects",
-      introBody: "Open-source tools, skill packs, and local-first workflows built around concrete research and writing problems.",
-      listAria: "Project list",
-      tagsAria: "Project tags",
-      viewDetail: "View project",
-      backToList: "Back to Projects",
-      openGithub: "Open on GitHub",
-      highlightsHeading: "Core Capabilities",
-      highlightsAria: "Core capabilities",
-      metricsAria: "Project overview",
-      scopeEyebrow: "Scope & Audience",
-      repoStatusAria: "Repository status",
-      pagerAria: "Switch project",
-      prevLabel: "Previous project",
-      nextLabel: "Next project"
     },
     writing: {
       blog: {
@@ -342,9 +278,9 @@ export const ui: Record<Locale, UiCopy> = {
         listAria: "Blog posts",
         emptyAria: "No published blog posts",
         emptyHeading: "Coming soon",
-        emptyBody: "No English blog posts have been published yet. In the meantime, explore my current papers and open-source projects, or subscribe via RSS.",
-        emptyPrimaryLabel: "Browse Projects",
-        emptySecondaryLabel: "View Publications",
+        emptyBody: "No English blog posts have been published yet. In the meantime, explore my research focus and selected publications, or subscribe via RSS.",
+        emptyPrimaryLabel: "View Publications",
+        emptySecondaryLabel: "Research Focus",
         sectionLabel: "Blog"
       },
       notes: {
@@ -357,9 +293,10 @@ export const ui: Record<Locale, UiCopy> = {
         emptyHeading: "Notes in preparation",
         emptyBody: "No English research notes have been published yet. Future notes will document derivations and reading reflections on quantum measurement design and variational optimization.",
         emptyPrimaryLabel: "View Publications",
-        emptySecondaryLabel: "Browse Projects",
+        emptySecondaryLabel: "Research Focus",
         sectionLabel: "Notes"
       },
+      tagsAria: "Article tags",
       filterAria: "Filter by tag",
       filterAll: "All",
       rssLabel: "Subscribe RSS",

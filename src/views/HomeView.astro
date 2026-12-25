@@ -1,9 +1,7 @@
 ---
 import MonogramEmblem from "@components/MonogramEmblem.astro";
-import ProjectCard from "@components/ProjectCard.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { academicFacts, education, researchDirections, researchIntro } from "@data/profile";
-import { getProjects } from "@data/projects";
 import { kindLabels, publications } from "@data/publications";
 import { site } from "@data/site";
 import { entrySlug, formatDate, getPublishedEntries } from "@lib/content";
@@ -15,7 +13,6 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = ui[locale];
-const projects = getProjects(locale);
 const facts = academicFacts[locale];
 const intro = researchIntro[locale];
 const directions = researchDirections[locale];
@@ -165,21 +162,6 @@ const personJsonLd = {
       </div>
 
       <p class="pub-archive-note">{t.home.publicationsArchiveNote}</p>
-    </section>
-
-    <section id="projects" class="section-block" aria-labelledby="projects-heading">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow" aria-hidden="true">Projects</p>
-          <h2 id="projects-heading">{t.home.projectsHeading}</h2>
-        </div>
-        <a class="section-head-link" href={localePath("/projects/", locale)}>
-          {t.home.projectsAllLink} <span aria-hidden="true">→</span>
-        </a>
-      </div>
-      <div class="projects-grid">
-        {projects.map((project) => <ProjectCard project={project} locale={locale} />)}
-      </div>
     </section>
 
     <section id="education" class="section-block" aria-labelledby="education-heading">
@@ -470,12 +452,6 @@ const personJsonLd = {
     line-height: 1.6;
   }
 
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-  }
-
   .edu-list {
     border-top: 1px solid var(--line);
   }
@@ -556,15 +532,13 @@ const personJsonLd = {
       padding: 40px 0 44px;
     }
 
-    .directions-grid,
-    .projects-grid {
+    .directions-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 700px) {
-    .directions-grid,
-    .projects-grid {
+    .directions-grid {
       grid-template-columns: 1fr;
     }
 
