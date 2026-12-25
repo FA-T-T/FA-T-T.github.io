@@ -9,6 +9,7 @@ const writingSchema = z.object({
   date: z.coerce.date().optional(),
   tags: z.array(z.string()).default([]),
   slug: z.string().optional(),
+  lang: z.enum(["zh", "en"]).default("zh"),
   use_math: z.boolean().default(false),
   draft: z.boolean().default(false)
 });

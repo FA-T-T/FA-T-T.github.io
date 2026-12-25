@@ -7,6 +7,13 @@ export default defineConfig({
   site: "https://www.everylink.site",
   integrations: [sitemap()],
   output: "static",
+  i18n: {
+    defaultLocale: "zh",
+    locales: ["zh", "en"],
+    routing: {
+      prefixDefaultLocale: false
+    }
+  },
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],

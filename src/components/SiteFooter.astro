@@ -1,17 +1,31 @@
 ---
 import { site } from "@data/site";
+import { defaultLocale, localePath, ui, type Locale } from "@lib/i18n";
 
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = defaultLocale } = Astro.props;
+const t = ui[locale];
 const year = new Date().getFullYear();
+const rssHref = localePath("/rss.xml", locale);
 ---
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p class="footer-copy">© {year} {site.author} · {site.affiliation}</p>
-    <nav class="footer-links" aria-label="外部链接">
-      <a href={site.scholar} target="_blank" rel="noreferrer">Google Scholar</a>
-      <a href={site.orcid} target="_blank" rel="noreferrer">ORCID</a>
-      <a href={site.github} target="_blank" rel="noreferrer">GitHub</a>
-      <a href="/rss.xml">RSS</a>
+    <p class="footer-copy">© {year} {site.author} · {site.affiliation[locale]}</p>
+    <nav class="footer-links" aria-label={t.footer.linksAria}>
+      <a href={site.scholar} target="_blank" rel="noreferrer">
+        Google Scholar<span class="sr-only">{t.externalSr}</span>
+      </a>
+      <a href={site.orcid} target="_blank" rel="noreferrer">
+        ORCID<span class="sr-only">{t.externalSr}</span>
+      </a>
+      <a href={site.github} target="_blank" rel="noreferrer">
+        GitHub<span class="sr-only">{t.externalSr}</span>
+      </a>
+      <a href={rssHref}>{t.footer.rssLabel}</a>
     </nav>
   </div>
 </footer>
@@ -19,7 +33,7 @@ const year = new Date().getFullYear();
 <style>
   .site-footer {
     border-top: 1px solid var(--line);
-    padding: 28px 0 36px;
+    padding: 20px 0 28px;
     color: var(--muted);
     font-size: 0.88rem;
   }
@@ -29,7 +43,7 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 14px 24px;
+    gap: 8px 24px;
   }
 
   .footer-copy {
@@ -39,16 +53,31 @@ const year = new Date().getFullYear();
   .footer-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 18px;
+    gap: 4px;
   }
 
   .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
     color: var(--muted);
-    transition: color 0.16s ease;
+    transition: color 0.16s ease, background-color 0.16s ease;
   }
 
   .footer-links a:hover,
   .footer-links a:focus-visible {
     color: var(--accent);
+    background: var(--surface-subtle);
+  }
+
+  @media (max-width: 720px), (pointer: coarse) {
+    .footer-links a {
+      min-width: 48px;
+      min-height: 48px;
+    }
   }
 </style>

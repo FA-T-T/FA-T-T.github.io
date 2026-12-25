@@ -1,0 +1,37 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import ArticleLayout from "@layouts/ArticleLayout.astro";
+import { entrySlug, getPublishedEntries } from "@lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedEntries("blog", "en");
+  return posts.map((entry, index) => ({
+    params: { slug: entrySlug(entry) },
+    props: {
+      entry,
+      prevEntry: index > 0 ? posts[index - 1] : undefined,
+      nextEntry: index < posts.length - 1 ? posts[index + 1] : undefined
+    }
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<"blog">;
+  prevEntry?: CollectionEntry<"blog">;
+  nextEntry?: CollectionEntry<"blog">;
+}
+
+const { entry, prevEntry, nextEntry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout
+  locale="en"
+  collection="blog"
+  entry={entry}
+  headings={headings}
+  prevEntry={prevEntry}
+  nextEntry={nextEntry}
+>
+  <Content />
+</ArticleLayout>

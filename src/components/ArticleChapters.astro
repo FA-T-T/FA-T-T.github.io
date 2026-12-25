@@ -1,15 +1,19 @@
 ---
 import type { MarkdownHeading } from "astro";
+import { defaultLocale, ui, type Locale } from "@lib/i18n";
 
 interface Props {
   headings: MarkdownHeading[];
+  locale?: Locale;
 }
 
-const chapters = Astro.props.headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
+const { headings, locale = defaultLocale } = Astro.props;
+const t = ui[locale].writing;
+const chapters = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
 ---
 
-<nav class="chapter-nav" aria-label="文章目录">
-  <p class="chapter-title">目录</p>
+<nav class="chapter-nav" aria-label={t.chaptersAria}>
+  <p class="chapter-title">{t.chaptersTitle}</p>
   {chapters.length > 0 ? (
     <ol>
       {chapters.map((heading) => (
@@ -21,7 +25,7 @@ const chapters = Astro.props.headings.filter((heading) => heading.depth >= 2 && 
       ))}
     </ol>
   ) : (
-    <p class="chapter-empty">暂无章节</p>
+    <p class="chapter-empty">{t.chaptersEmpty}</p>
   )}
 </nav>
 
@@ -53,7 +57,8 @@ const chapters = Astro.props.headings.filter((heading) => heading.depth >= 2 && 
 
   a {
     display: block;
-    padding: 5px 0 5px 10px;
+    min-height: 36px;
+    padding: 7px 0 7px 10px;
     border-left: 2px solid transparent;
     color: var(--muted);
     font-size: 0.85rem;

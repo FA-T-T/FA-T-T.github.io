@@ -7,29 +7,41 @@ import ArticleChapters from "@components/ArticleChapters.astro";
 import CommentsPanel from "@components/CommentsPanel.astro";
 import { site } from "@data/site";
 import { entrySlug, estimateReadingMinutes, formatDate, type WritingCollection } from "@lib/content";
+import { defaultLocale, htmlLang, localePath, ui, type Locale } from "@lib/i18n";
 
 interface Props {
   collection: WritingCollection;
   entry: CollectionEntry<WritingCollection>;
   headings: MarkdownHeading[];
+  locale?: Locale;
   prevEntry?: CollectionEntry<WritingCollection>;
   nextEntry?: CollectionEntry<WritingCollection>;
 }
 
-const { collection, entry, headings, prevEntry, nextEntry } = Astro.props;
+const {
+  collection,
+  entry,
+  headings,
+  locale = defaultLocale,
+  prevEntry,
+  nextEntry
+} = Astro.props;
+
+const t = ui[locale].writing;
 const slug = entrySlug(entry);
 const isNotes = collection === "notes";
-const sectionLabel = isNotes ? "笔记" : "博客";
-const backHref = `/${collection}/`;
-const formattedDate = entry.data.date ? formatDate(entry.data.date, "long") : undefined;
+const sectionLabel = t[collection].sectionLabel;
+const backHref = localePath(`/${collection}/`, locale);
+const formattedDate = entry.data.date ? formatDate(entry.data.date, "long", locale) : undefined;
 const readingMinutes = estimateReadingMinutes(entry.body);
-const articleUrl = new URL(`/${collection}/${slug}/`, site.url).toString();
+const articleUrl = new URL(localePath(`/${collection}/${slug}/`, locale), site.url).toString();
 
 const jsonLd: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: entry.data.title,
   description: entry.data.description || entry.data.deck || entry.data.title,
+  inLanguage: htmlLang(locale),
   url: articleUrl,
   mainEntityOfPage: articleUrl,
   author: {
@@ -42,34 +54,40 @@ const jsonLd: Record<string, unknown> = {
 ---
 
 <BaseLayout
+  locale={locale}
   title={entry.data.title}
-  description={entry.data.description || entry.data.deck || `${sectionLabel}：${entry.data.title}`}
+  description={entry.data.description || entry.data.deck || `${sectionLabel}: ${entry.data.title}`}
   ogType="article"
   publishedTime={entry.data.date?.toISOString()}
   jsonLd={jsonLd}
 >
-  <div class:list={["container", "article-wrap", { "is-notes": isNotes }]}>
+  <div
+    class:list={["container", "article-wrap", { "is-notes": isNotes }]}
+    data-copy-label={t.copy}
+    data-copied-label={t.copied}
+    data-copy-error-label={t.copyFailed}
+  >
     <aside class="article-rail article-rail-left">
-      <ArticleChapters headings={headings} />
+      <ArticleChapters headings={headings} locale={locale} />
     </aside>
 
     <article class="article-main">
       <a class="back-link" href={backHref}>
-        <span aria-hidden="true">←</span> 返回{sectionLabel}
+        <span aria-hidden="true">←</span> {t.backTo(sectionLabel)}
       </a>
 
       <header class="article-header">
         <p class="eyebrow">
           {sectionLabel}
           {formattedDate && ` · ${formattedDate}`}
-          {` · 约 ${readingMinutes} 分钟阅读`}
+          {` · ${t.readMinutes(readingMinutes)}`}
         </p>
         <h1>{entry.data.title}</h1>
         {entry.data.deck && <p class="article-deck">{entry.data.deck}</p>}
         {entry.data.tags.length > 0 && (
-          <div class="article-tags">
-            {entry.data.tags.map((tag) => <span class="tag-pill">{tag}</span>)}
-          </div>
+          <ul class="article-tags" aria-label={ui[locale].projects.tagsAria}>
+            {entry.data.tags.map((tag) => <li class="tag-pill">{tag}</li>)}
+          </ul>
         )}
       </header>
 
@@ -78,18 +96,18 @@ const jsonLd: Record<string, unknown> = {
       </div>
 
       {(prevEntry || nextEntry) && (
-        <nav class="article-pager" aria-label="相邻文章">
+        <nav class="article-pager" aria-label={t.pagerAria}>
           {prevEntry ? (
-            <a class="pager-link pager-prev" href={`/${collection}/${entrySlug(prevEntry)}/`}>
-              <span class="pager-label">← 上一篇</span>
+            <a class="pager-link pager-prev" href={localePath(`/${collection}/${entrySlug(prevEntry)}/`, locale)}>
+              <span class="pager-label">← {t.prevPost}</span>
               <strong>{prevEntry.data.title}</strong>
             </a>
           ) : (
             <span />
           )}
           {nextEntry ? (
-            <a class="pager-link pager-next" href={`/${collection}/${entrySlug(nextEntry)}/`}>
-              <span class="pager-label">下一篇 →</span>
+            <a class="pager-link pager-next" href={localePath(`/${collection}/${entrySlug(nextEntry)}/`, locale)}>
+              <span class="pager-label">{t.nextPost} →</span>
               <strong>{nextEntry.data.title}</strong>
             </a>
           ) : (
@@ -100,7 +118,7 @@ const jsonLd: Record<string, unknown> = {
     </article>
 
     <aside class="article-rail article-rail-right">
-      <CommentsPanel title={entry.data.title} slug={slug} collection={collection} />
+      <CommentsPanel title={entry.data.title} slug={slug} collection={collection} locale={locale} />
     </aside>
   </div>
 </BaseLayout>
@@ -164,7 +182,9 @@ const jsonLd: Record<string, unknown> = {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 16px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
   }
 
   .article-pager {
@@ -179,6 +199,7 @@ const jsonLd: Record<string, unknown> = {
   .pager-link {
     display: grid;
     gap: 4px;
+    min-height: 48px;
     padding: 14px 16px;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
@@ -253,7 +274,12 @@ const jsonLd: Record<string, unknown> = {
 </style>
 
 <script>
+  const articleWrap = document.querySelector<HTMLElement>(".article-wrap");
   const proseRoot = document.querySelector("[data-prose-root]");
+  const copyLabel = articleWrap?.dataset.copyLabel ?? "Copy";
+  const copiedLabel = articleWrap?.dataset.copiedLabel ?? "Copied";
+  const copyErrorLabel = articleWrap?.dataset.copyErrorLabel ?? "Failed";
+
   if (proseRoot) {
     proseRoot.querySelectorAll<HTMLPreElement>("pre.astro-code").forEach((pre) => {
       if (pre.parentElement?.classList.contains("code-block")) return;
@@ -270,20 +296,20 @@ const jsonLd: Record<string, unknown> = {
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
       copyBtn.className = "code-copy-btn";
-      copyBtn.textContent = "复制";
+      copyBtn.textContent = copyLabel;
 
       copyBtn.addEventListener("click", async () => {
         const text = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
         try {
           await navigator.clipboard.writeText(text);
-          copyBtn.textContent = "已复制";
+          copyBtn.textContent = copiedLabel;
           setTimeout(() => {
-            copyBtn.textContent = "复制";
+            copyBtn.textContent = copyLabel;
           }, 1600);
         } catch {
-          copyBtn.textContent = "失败";
+          copyBtn.textContent = copyErrorLabel;
           setTimeout(() => {
-            copyBtn.textContent = "复制";
+            copyBtn.textContent = copyLabel;
           }, 1600);
         }
       });

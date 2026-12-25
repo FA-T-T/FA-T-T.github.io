@@ -2,11 +2,21 @@
 import SiteFooter from "@components/SiteFooter.astro";
 import SiteHeader from "@components/SiteHeader.astro";
 import { site } from "@data/site";
+import {
+  defaultLocale,
+  htmlLang,
+  localePath,
+  ogLocale,
+  switchLocalePath,
+  ui,
+  type Locale
+} from "@lib/i18n";
 import "@styles/tokens.css";
 import "@styles/base.css";
 import "@styles/prose.css";
 
 interface Props {
+  locale?: Locale;
   title?: string;
   description?: string;
   ogType?: "website" | "article";
@@ -16,28 +26,38 @@ interface Props {
 }
 
 const {
+  locale = defaultLocale,
   title = site.title,
-  description = site.description,
+  description = site.description[locale],
   ogType = "website",
   publishedTime,
   jsonLd,
   canonicalPath
 } = Astro.props;
 
-const pageTitle = title === site.title ? `${site.title} · 个人学术主页` : `${title} | ${site.title}`;
-const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, site.url).toString();
+const t = ui[locale];
+const altLocale: Locale = locale === "zh" ? "en" : "zh";
+const pageTitle = title === site.title ? `${site.title} · ${t.homeTitleSuffix}` : `${title} | ${site.title}`;
+const currentPath = canonicalPath ?? Astro.url.pathname;
+const canonicalUrl = new URL(currentPath, site.url).toString();
+const zhUrl = new URL(switchLocalePath(currentPath, "zh"), site.url).toString();
+const enUrl = new URL(switchLocalePath(currentPath, "en"), site.url).toString();
 const ogImageUrl = new URL("/images/og-cover.png", site.url).toString();
+const rssHref = localePath("/rss.xml", locale);
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={htmlLang(locale)}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f8f7f4" />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+    <link rel="alternate" type="application/rss+xml" title={t.writing.rssTitle} href={rssHref} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/images/favicon-32x32.png" sizes="32x32" type="image/png" />
@@ -49,7 +69,8 @@ const ogImageUrl = new URL("/images/og-cover.png", site.url).toString();
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale" content={ogLocale(locale)} />
+    <meta property="og:locale:alternate" content={ogLocale(altLocale)} />
     {ogType === "article" && publishedTime && (
       <meta property="article:published_time" content={publishedTime} />
     )}
@@ -79,11 +100,11 @@ const ogImageUrl = new URL("/images/og-cover.png", site.url).toString();
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
-    <a class="skip-link" href="#main-content">跳至正文</a>
-    <SiteHeader />
-    <main id="main-content">
+    <a class="skip-link" href="#main-content">{t.skipToContent}</a>
+    <SiteHeader locale={locale} />
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter locale={locale} />
   </body>
 </html>

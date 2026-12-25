@@ -61,6 +61,19 @@ input {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .skip-link {
@@ -68,7 +81,10 @@ input {
   top: -100px;
   left: 16px;
   z-index: 100;
-  padding: 10px 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: #ffffff;
@@ -137,7 +153,8 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding-bottom: 4px;
+  min-height: 44px;
+  padding: 0 4px;
   border-bottom: 1px solid transparent;
   transition: border-color 0.18s ease, color 0.18s ease;
 }
@@ -153,8 +170,8 @@ input {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 44px;
+  padding: 0 18px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -212,10 +229,12 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
+  padding-right: 8px;
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 500;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   transition: color 0.18s ease;
 }
 
@@ -245,6 +264,14 @@ input {
   line-height: 1.75;
 }
 
+@media (max-width: 720px), (pointer: coarse) {
+  .btn,
+  .section-head-link,
+  .back-link {
+    min-height: 48px;
+  }
+}
+
 @media (max-width: 640px) {
   .section-block {
     padding: 40px 0;
@@ -253,7 +280,7 @@ input {
   .section-head {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 22px;
   }
 

@@ -1,0 +1,577 @@
+---
+import MonogramEmblem from "@components/MonogramEmblem.astro";
+import ProjectCard from "@components/ProjectCard.astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { academicFacts, education, researchDirections, researchIntro } from "@data/profile";
+import { getProjects } from "@data/projects";
+import { kindLabels, publications } from "@data/publications";
+import { site } from "@data/site";
+import { entrySlug, formatDate, getPublishedEntries } from "@lib/content";
+import { htmlLang, localePath, ui, type Locale } from "@lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const projects = getProjects(locale);
+const facts = academicFacts[locale];
+const intro = researchIntro[locale];
+const directions = researchDirections[locale];
+const eduItems = education[locale];
+const kinds = kindLabels[locale];
+
+const [blogEntries, noteEntries] = await Promise.all([
+  getPublishedEntries("blog", locale),
+  getPublishedEntries("notes", locale)
+]);
+
+const recentEntries = [
+  ...blogEntries.map((entry) => ({ collection: "blog" as const, label: t.home.blogLabel, entry })),
+  ...noteEntries.map((entry) => ({ collection: "notes" as const, label: t.home.notesLabel, entry }))
+]
+  .sort((a, b) => (b.entry.data.date?.getTime() ?? 0) - (a.entry.data.date?.getTime() ?? 0))
+  .slice(0, 4);
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.author,
+  alternateName: site.chineseName,
+  description: site.description[locale],
+  inLanguage: htmlLang(locale),
+  url: new URL(localePath("/", locale), site.url).toString(),
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: site.affiliation.en
+  },
+  sameAs: [site.scholar, site.orcid, site.github]
+};
+---
+
+<BaseLayout locale={locale} title={site.title} description={site.description[locale]} jsonLd={personJsonLd}>
+  <div class="container">
+    <section class="hero" aria-labelledby="hero-name">
+      <div class="hero-copy">
+        <p class="eyebrow">{t.home.eyebrow}</p>
+        <h1 id="hero-name">{site.author}</h1>
+        <p class="hero-subtitle">
+          {locale === "zh" ? (
+            <>{site.chineseName} · {site.affiliation.zh} 博士研究生</>
+          ) : (
+            <>
+              <span lang="zh-CN">{site.chineseName}</span> · {site.role.en}, {site.affiliation.en}
+            </>
+          )}
+        </p>
+
+        <div class="hero-bio">
+          {intro.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#publications">{t.home.ctaPublications}</a>
+          <a class="btn" href={site.scholar} target="_blank" rel="noreferrer">
+            Google Scholar <span aria-hidden="true">↗</span>
+            <span class="sr-only">{t.externalSr}</span>
+          </a>
+          <a class="btn" href={site.orcid} target="_blank" rel="noreferrer">
+            ORCID <span aria-hidden="true">↗</span>
+            <span class="sr-only">{t.externalSr}</span>
+          </a>
+          <a class="btn" href={site.github} target="_blank" rel="noreferrer">
+            GitHub <span aria-hidden="true">↗</span>
+            <span class="sr-only">{t.externalSr}</span>
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label={t.home.scholarAria}>
+        <MonogramEmblem caption="TAOTAO ZHAO · SEU" ariaLabel={t.home.emblemAria} />
+        <dl class="facts-list">
+          {facts.map((item) => (
+            <div class="fact-row">
+              <dt>{item.label}</dt>
+              <dd>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+    </section>
+
+    <section id="research" class="section-block" aria-labelledby="research-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" aria-hidden="true">Research</p>
+          <h2 id="research-heading">{t.home.researchHeading}</h2>
+        </div>
+      </div>
+      <div class="directions-grid">
+        {directions.map((item) => (
+          <article class="direction-item">
+            <span class="direction-index" aria-hidden="true">{item.index}</span>
+            <h3>{item.title}</h3>
+            <p>{item.summary}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="publications" class="section-block" aria-labelledby="publications-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" aria-hidden="true">Publications</p>
+          <h2 id="publications-heading">{t.home.publicationsHeading}</h2>
+        </div>
+        <a class="section-head-link" href={site.scholar} target="_blank" rel="noreferrer">
+          {t.home.publicationsScholarLink} <span aria-hidden="true">↗</span>
+          <span class="sr-only">{t.externalSr}</span>
+        </a>
+      </div>
+
+      <div class="pub-list">
+        {publications.map((pub) => (
+          <article class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">{pub.year}</span>
+              <span class="pub-venue-badge">{pub.venueShort}</span>
+              <span class="pub-kind">{kinds[pub.kind]}</span>
+            </div>
+            <div class="pub-body">
+              <h3 class="pub-title">
+                <a href={pub.link} target="_blank" rel="noreferrer" lang="en">
+                  {pub.title} <span class="ext-arrow" aria-hidden="true">↗</span>
+                  <span class="sr-only">{t.externalSr}</span>
+                </a>
+              </h3>
+              <p class="pub-authors" lang="en">
+                {pub.authors.map((author, idx) => (
+                  <>
+                    {author.replace("*", "") === site.author ? (
+                      <strong>{author}</strong>
+                    ) : (
+                      <span>{author}</span>
+                    )}
+                    {idx < pub.authors.length - 1 && ", "}
+                  </>
+                ))}
+              </p>
+              <p class="pub-venue" lang="en">{pub.venue}</p>
+              <p class="pub-summary">{pub.summary[locale]}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p class="pub-archive-note">{t.home.publicationsArchiveNote}</p>
+    </section>
+
+    <section id="projects" class="section-block" aria-labelledby="projects-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" aria-hidden="true">Projects</p>
+          <h2 id="projects-heading">{t.home.projectsHeading}</h2>
+        </div>
+        <a class="section-head-link" href={localePath("/projects/", locale)}>
+          {t.home.projectsAllLink} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <div class="projects-grid">
+        {projects.map((project) => <ProjectCard project={project} locale={locale} />)}
+      </div>
+    </section>
+
+    <section id="education" class="section-block" aria-labelledby="education-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" aria-hidden="true">Education</p>
+          <h2 id="education-heading">{t.home.educationHeading}</h2>
+        </div>
+      </div>
+      <div class="edu-list">
+        {eduItems.map((item) => (
+          <article class="edu-row">
+            <span class="edu-period">{item.period}</span>
+            <div class="edu-detail">
+              <h3>{item.degree}</h3>
+              <p class="edu-school">{item.school}</p>
+              {item.detail && <p class="edu-note">{item.detail}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {recentEntries.length > 0 && (
+      <section id="writing" class="section-block" aria-labelledby="writing-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" aria-hidden="true">Writing</p>
+            <h2 id="writing-heading">{t.home.writingHeading}</h2>
+          </div>
+          <a class="section-head-link" href={localePath("/blog/", locale)}>
+            {t.home.writingArchiveLink} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="writing-list">
+          {recentEntries.map(({ collection, label, entry }) => (
+            <a class="writing-row" href={localePath(`/${collection}/${entrySlug(entry)}/`, locale)}>
+              <span class="writing-meta">
+                {formatDate(entry.data.date, "short", locale)} · {label}
+              </span>
+              <h3>{entry.data.title}</h3>
+              {entry.data.description && <p>{entry.data.description}</p>}
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.65fr);
+    gap: 44px;
+    align-items: start;
+    padding: 60px 0 56px;
+  }
+
+  .hero-copy h1 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 4.8vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .hero-subtitle {
+    margin: 12px 0 0;
+    color: var(--accent);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.48;
+  }
+
+  .hero-bio {
+    margin-top: 22px;
+    max-width: 64ch;
+    display: grid;
+    gap: 14px;
+  }
+
+  .hero-bio p {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 1rem;
+    line-height: 1.82;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .hero-card {
+    padding: 28px 24px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    gap: 22px;
+  }
+
+  .facts-list {
+    margin: 0;
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .fact-row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 2px;
+  }
+
+  .fact-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .fact-row dt {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  .fact-row dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .directions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .direction-item {
+    padding: 24px 22px;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--teal);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .direction-index {
+    color: var(--teal);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .direction-item h3 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1.14rem;
+    font-weight: 700;
+    line-height: 1.32;
+  }
+
+  .direction-item p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.72;
+  }
+
+  .pub-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .pub-item {
+    display: grid;
+    grid-template-columns: 164px minmax(0, 1fr);
+    gap: 12px 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: start;
+  }
+
+  .pub-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .pub-year {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  .pub-venue-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .pub-kind {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .pub-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.42;
+  }
+
+  .pub-title a {
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--ink);
+    transition: color 0.16s ease;
+  }
+
+  .pub-title a:hover,
+  .pub-title a:focus-visible {
+    color: var(--accent);
+  }
+
+  .ext-arrow {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 0.88em;
+  }
+
+  .pub-authors {
+    margin: 6px 0 2px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .pub-authors strong {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.18em;
+  }
+
+  .pub-venue {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 0.89rem;
+    font-style: italic;
+  }
+
+  .pub-summary {
+    margin: 10px 0 0;
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.68;
+  }
+
+  .pub-archive-note {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .edu-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .edu-row {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 8px 24px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .edu-period {
+    color: var(--teal);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding-top: 2px;
+  }
+
+  .edu-detail h3 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.03rem;
+    font-weight: 700;
+  }
+
+  .edu-school {
+    margin: 4px 0 0;
+    color: var(--ink-secondary);
+    font-size: 0.93rem;
+  }
+
+  .edu-note {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.89rem;
+    line-height: 1.62;
+  }
+
+  .writing-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .writing-row {
+    display: block;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .writing-meta {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .writing-row h3 {
+    margin: 4px 0 6px;
+    color: var(--ink);
+    font-size: 1.08rem;
+  }
+
+  .writing-row:hover h3,
+  .writing-row:focus-visible h3 {
+    color: var(--accent);
+  }
+
+  .writing-row p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 960px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding: 40px 0 44px;
+    }
+
+    .directions-grid,
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .directions-grid,
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pub-item,
+    .edu-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+</style>

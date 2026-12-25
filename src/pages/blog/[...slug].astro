@@ -4,7 +4,7 @@ import ArticleLayout from "@layouts/ArticleLayout.astro";
 import { entrySlug, getPublishedEntries } from "@lib/content";
 
 export async function getStaticPaths() {
-  const posts = await getPublishedEntries("blog");
+  const posts = await getPublishedEntries("blog", "zh");
   return posts.map((entry, index) => ({
     params: { slug: entrySlug(entry) },
     props: {
@@ -26,6 +26,7 @@ const { Content, headings } = await render(entry);
 ---
 
 <ArticleLayout
+  locale="zh"
   collection="blog"
   entry={entry}
   headings={headings}

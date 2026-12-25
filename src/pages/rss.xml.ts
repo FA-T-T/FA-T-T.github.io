@@ -2,11 +2,12 @@ import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { site } from "@data/site";
 import { entrySlug, getPublishedEntries } from "@lib/content";
+import { ui } from "@lib/i18n";
 
 export async function GET(context: APIContext) {
   const [blogEntries, noteEntries] = await Promise.all([
-    getPublishedEntries("blog"),
-    getPublishedEntries("notes")
+    getPublishedEntries("blog", "zh"),
+    getPublishedEntries("notes", "zh")
   ]);
 
   const items = [
@@ -25,10 +26,10 @@ export async function GET(context: APIContext) {
   ].sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
 
   return rss({
-    title: `${site.title} · 博客与研究笔记`,
-    description: site.description,
+    title: ui.zh.writing.rssTitle,
+    description: site.description.zh,
     site: context.site ?? site.url,
     items,
-    customData: `<language>zh-cn</language>`
+    customData: `<language>${ui.zh.writing.rssLanguage}</language>`
   });
 }

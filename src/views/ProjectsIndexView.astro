@@ -1,0 +1,58 @@
+---
+import ProjectCard from "@components/ProjectCard.astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { getProjects } from "@data/projects";
+import { ui, type Locale } from "@lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale].projects;
+const projects = getProjects(locale);
+---
+
+<BaseLayout locale={locale} title={t.pageTitle} description={t.pageDescription}>
+  <div class="container projects-page">
+    <header class="page-intro">
+      <p class="eyebrow" aria-hidden="true">Projects</p>
+      <h1>{t.introHeading}</h1>
+      <p>{t.introBody}</p>
+    </header>
+
+    <section class="projects-grid-wrap" aria-label={t.listAria}>
+      <div class="projects-grid">
+        {projects.map((project) => <ProjectCard project={project} locale={locale} />)}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .projects-page {
+    padding-bottom: 72px;
+  }
+
+  .projects-grid-wrap {
+    padding-top: 8px;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  @media (max-width: 960px) {
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

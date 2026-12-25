@@ -1,14 +1,15 @@
 ---
 interface Props {
   caption?: string;
+  ariaLabel?: string;
 }
 
-const { caption = "TAOTAO ZHAO · SEU" } = Astro.props;
+const { caption = "TAOTAO ZHAO · SEU", ariaLabel = "Taotao Zhao monogram emblem" } = Astro.props;
 ---
 
-<figure class="emblem" aria-label="Taotao Zhao 字母学术徽章">
+<figure class="emblem" aria-label={ariaLabel}>
   <div class="emblem-frame">
-    <svg viewBox="0 0 180 180" width="144" height="144" aria-hidden="true">
+    <svg viewBox="0 0 180 180" width="144" height="144" aria-hidden="true" focusable="false">
       <rect class="e-outer" x="5" y="5" width="170" height="170" rx="18" fill="none" stroke-width="2" />
       <rect class="e-inner" x="15" y="15" width="150" height="150" rx="12" fill="none" stroke-width="1" />
       <circle class="e-orbit-teal" cx="90" cy="90" r="52" fill="none" stroke-width="1.25" />

@@ -1,26 +1,32 @@
 ---
-import type { Project } from "@data/projects";
+import type { LocalizedProject } from "@data/projects";
+import { defaultLocale, localePath, ui, type Locale } from "@lib/i18n";
 
 interface Props {
-  project: Project;
+  project: LocalizedProject;
+  locale?: Locale;
 }
 
-const { project } = Astro.props;
+const { project, locale = defaultLocale } = Astro.props;
+const t = ui[locale].projects;
+const href = localePath(`/projects/${project.slug}/`, locale);
 const accentStyle = `--card-accent-light: ${project.accent.light}; --card-accent-dark: ${project.accent.dark};`;
 ---
 
-<a class="project-card" href={`/projects/${project.slug}/`} style={accentStyle}>
+<article class="project-card" style={accentStyle}>
   <span class="card-kicker">{project.kind}</span>
-  <h3>{project.title}</h3>
+  <h3>
+    <a class="card-link" href={href}>{project.title}</a>
+  </h3>
   <p class="card-tagline">{project.tagline}</p>
   <p class="card-summary">{project.summary}</p>
-  <div class="card-tags" aria-label="项目标签">
-    {project.tags.slice(0, 3).map((tag) => <span class="tag-pill">{tag}</span>)}
-  </div>
-  <span class="card-cta">
-    查看详情 <span aria-hidden="true">→</span>
+  <ul class="card-tags" aria-label={t.tagsAria}>
+    {project.tags.slice(0, 3).map((tag) => <li class="tag-pill">{tag}</li>)}
+  </ul>
+  <span class="card-cta" aria-hidden="true">
+    {t.viewDetail} →
   </span>
-</a>
+</article>
 
 <style>
   .project-card {
@@ -43,11 +49,16 @@ const accentStyle = `--card-accent-light: ${project.accent.light}; --card-accent
   }
 
   .project-card:hover,
-  .project-card:focus-visible {
+  .project-card:has(.card-link:focus-visible) {
     border-color: var(--line-strong);
     border-top-color: var(--card-accent);
     box-shadow: var(--shadow-md);
     transform: translateY(-2px);
+  }
+
+  .project-card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .card-kicker {
@@ -65,6 +76,22 @@ const accentStyle = `--card-accent-light: ${project.accent.light}; --card-accent
     font-size: 1.32rem;
     font-weight: 700;
     line-height: 1.25;
+  }
+
+  .card-link {
+    color: inherit;
+  }
+
+  .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .card-link:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
 
   .card-tagline {
@@ -87,7 +114,9 @@ const accentStyle = `--card-accent-light: ${project.accent.light}; --card-accent
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 18px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
   }
 
   .card-cta {

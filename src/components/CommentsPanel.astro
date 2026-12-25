@@ -1,18 +1,21 @@
 ---
 import { site } from "@data/site";
 import type { WritingCollection } from "@lib/content";
+import { defaultLocale, localePath, ui, type Locale } from "@lib/i18n";
 
 interface Props {
   title: string;
   slug: string;
   collection?: WritingCollection;
+  locale?: Locale;
 }
 
-const { title, slug, collection = "blog" } = Astro.props;
-const postUrl = new URL(`/${collection}/${slug}/`, site.url).toString();
+const { title, slug, collection = "blog", locale = defaultLocale } = Astro.props;
+const t = ui[locale];
+const postUrl = new URL(localePath(`/${collection}/${slug}/`, locale), site.url).toString();
 const issueUrl = new URL(`${site.comments.repositoryUrl}/issues/new`);
-issueUrl.searchParams.set("title", `评论：${title}`);
-issueUrl.searchParams.set("body", `文章：${postUrl}\n\n`);
+issueUrl.searchParams.set("title", `${t.writing.commentsIssuePrefix}${title}`);
+issueUrl.searchParams.set("body", `${t.writing.commentsBodyLabel}${postUrl}\n\n`);
 
 const searchUrl = new URL(`${site.comments.repositoryUrl}/issues`);
 searchUrl.searchParams.set("q", `"${title}"`);
@@ -22,8 +25,8 @@ const hasGiscusConfig = Boolean(giscus.enabled && giscus.repoId && giscus.catego
 ---
 
 <section class="comments-panel" aria-labelledby="comments-title">
-  <p class="comments-kicker">讨论</p>
-  <h2 id="comments-title">读者交流</h2>
+  <p class="comments-kicker" aria-hidden="true">{t.writing.commentsKicker}</p>
+  <h2 id="comments-title">{t.writing.commentsHeading}</h2>
   {hasGiscusConfig ? (
     <div class="giscus-frame">
       <script
@@ -39,17 +42,21 @@ const hasGiscusConfig = Boolean(giscus.enabled && giscus.repoId && giscus.catego
         data-emit-metadata="0"
         data-input-position="top"
         data-theme="preferred_color_scheme"
-        data-lang="zh-CN"
+        data-lang={t.writing.giscusLang}
         crossorigin="anonymous"
         async
       ></script>
     </div>
   ) : (
     <div class="comment-fallback">
-      <p>如对本文有想法或补充，欢迎通过 GitHub Issue 发起公开讨论。</p>
+      <p>{t.writing.commentsBody}</p>
       <div class="comment-actions">
-        <a class="btn btn-primary" href={issueUrl.toString()} target="_blank" rel="noreferrer">发起讨论</a>
-        <a class="btn" href={searchUrl.toString()} target="_blank" rel="noreferrer">查看已有讨论</a>
+        <a class="btn btn-primary" href={issueUrl.toString()} target="_blank" rel="noreferrer">
+          {t.writing.commentsStart}<span class="sr-only">{t.externalSr}</span>
+        </a>
+        <a class="btn" href={searchUrl.toString()} target="_blank" rel="noreferrer">
+          {t.writing.commentsBrowse}<span class="sr-only">{t.externalSr}</span>
+        </a>
       </div>
     </div>
   )}
@@ -95,8 +102,7 @@ const hasGiscusConfig = Boolean(giscus.enabled && giscus.repoId && giscus.catego
   }
 
   .comment-actions .btn {
-    min-height: 36px;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     width: 100%;
   }
 
