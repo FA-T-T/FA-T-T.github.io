@@ -1,0 +1,229 @@
+/* Typst HTML + native MathML support styles (scoped to .prose) */
+
+/* Ensure cross-referenced anchors (equations, figures, footnotes) clear the sticky header */
+.prose [id] {
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
+/* Native MathML typography & overflow handling */
+.prose math {
+  font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", "New Computer Modern Math",
+    "DejaVu Math TeX Gyre", math;
+  font-size: 1.06em;
+  color: var(--ink);
+}
+
+.prose math[display="block"] {
+  display: block math;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  margin: 1.35em 0;
+  padding: 0.35rem 0;
+}
+
+.prose .typst-equation-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.35em 0;
+}
+
+.prose .typst-equation-main {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+  padding-inline-start: 2.25rem;
+}
+
+.prose .typst-equation-main math[display="block"] {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.prose .typst-equation-number {
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .prose .typst-equation-main {
+    padding-inline-start: 0;
+  }
+}
+
+/* Typst 0.15 MathML layout rules (mirrors Typst's generated <head><style>) */
+.prose mtable.right-align mtd,
+.prose mtable mtd.right-align,
+.prose mtable.left-align mtd.right-align,
+.prose mtable.aligned mtd:nth-child(odd) {
+  justify-items: end;
+  text-align: right;
+}
+
+.prose mtable.cases mtd,
+.prose mtable.left-align mtd,
+.prose mtable mtd.left-align,
+.prose mtable.aligned mtd:nth-child(even),
+.prose math:is(:not([display])) > mtable.multiline-equation mtd {
+  justify-items: start;
+  text-align: left;
+}
+
+.prose mtable.cases mtd,
+.prose mtable.aligned mtd,
+.prose mtable mtd.flushed,
+.prose mtable mtd.left-flush {
+  padding-left: 0;
+}
+
+.prose mtable.cases mtd,
+.prose mtable.aligned mtd,
+.prose mtable mtd.flushed,
+.prose mtable mtd.right-flush {
+  padding-right: 0;
+}
+
+.prose mtable {
+  math-style: inherit;
+}
+
+.prose mtd {
+  math-depth: auto-add;
+  math-style: compact;
+  math-shift: compact;
+}
+
+.prose mtable.multiline-equation mtd {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+  padding: 0;
+}
+
+.prose math > mtable.multiline-equation mtr:not(:last-child) mtd {
+  padding-bottom: 0.5em;
+}
+
+.prose mfrac {
+  padding-inline: 0;
+  margin-inline: 0.1em;
+}
+
+.prose mover[accent="true" i] > :first-child {
+  font-feature-settings: "dtls";
+}
+
+.prose mover.dotted[accent="true" i] > :first-child {
+  font-feature-settings: "dtls" 0;
+}
+
+.prose munder > :nth-child(2),
+.prose munderover > :nth-child(2) {
+  math-shift: compact;
+}
+
+.prose munder[accentunder="true" i] > :not(:first-child),
+.prose mover[accent="true" i] > :not(:first-child) {
+  math-depth: inherit;
+  math-style: inherit;
+  math-shift: inherit;
+}
+
+/* Figures, captions, and SVG diagrams from html.frame / #diagram */
+.prose figure {
+  margin: 1.75em 0;
+  padding: 0;
+}
+
+.prose figure > img,
+.prose figure > svg,
+.prose .typst-diagram > svg {
+  margin-inline: auto;
+  height: auto;
+}
+
+.prose figure > img {
+  margin-block: 0;
+}
+
+.prose .typst-diagram {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 0.25rem 0;
+}
+
+:root[data-theme="dark"] .prose .typst-diagram-adapt svg {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
+.prose figure table {
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.prose figcaption {
+  margin-top: 0.65em;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* Footnotes emitted by Typst HTML export */
+.prose sup[role="doc-noteref"] {
+  font-size: 0.74em;
+  line-height: 0;
+}
+
+.prose sup[role="doc-noteref"] a {
+  padding: 0 0.15em;
+  text-decoration: none;
+}
+
+.prose sup[role="doc-noteref"] a:hover,
+.prose sup[role="doc-noteref"] a:focus-visible {
+  text-decoration: underline;
+}
+
+.prose section[role="doc-endnotes"] {
+  margin-top: 2.5em;
+  padding-top: 1.25em;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.prose section[role="doc-endnotes"] ol {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.prose section[role="doc-endnotes"] li {
+  margin: 0.45em 0;
+  padding: 0.2em 0.4em;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.2s ease;
+}
+
+.prose section[role="doc-endnotes"] li:target {
+  background: var(--accent-soft);
+}
+
+.prose sup[role="doc-backlink"] {
+  margin-right: 0.45em;
+  font-size: 0.8em;
+}
+
+.prose sup[role="doc-backlink"] a {
+  text-decoration: none;
+}

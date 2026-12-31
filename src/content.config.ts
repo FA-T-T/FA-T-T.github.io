@@ -1,6 +1,6 @@
 import { defineCollection } from "astro:content";
-import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { writingLoader } from "./lib/writing-loader";
 
 const writingSchema = z.object({
   title: z.string(),
@@ -15,12 +15,12 @@ const writingSchema = z.object({
 });
 
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+  loader: writingLoader({ base: "./src/content/blog" }),
   schema: writingSchema
 });
 
 const notes = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/notes" }),
+  loader: writingLoader({ base: "./src/content/notes" }),
   schema: writingSchema
 });
 
