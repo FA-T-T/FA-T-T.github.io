@@ -11,15 +11,15 @@
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
-    "@astrojs/sitemap": "^3.7.2",
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^6.3.3",
-    "katex": "^0.16.11",
+    "katex": "^0.19.4",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.9",
-    "shiki": "^4.0.2",
+    "@astrojs/check": "^0.9.12",
+    "shiki": "^4.8.2",
     "typescript": "^5.9.3"
   }
 }
